@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+  <title>D&D 5e — Лист персонажа</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #2e1e0f;
+      background-image: radial-gradient(circle at 20% 10%, #4a3822 5%, #1f1408 90%);
+      font-family: 'Segoe UI', 'Roboto', system-ui, -apple-system, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      padding: 15px;
+      color: #f0e6d3;
+    }
+
+    .character-sheet {
+      max-width: 700px;
+      width: 100%;
+      background: rgba(245, 235, 210, 0.95);
+      background: #f5ebd2;
+      backdrop-filter: blur(10px);
+      border: 3px solid #6d4c2e;
+      border-radius: 32px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.7), inset 0 1px 8px rgba(255,255,200,0.6);
+      padding: 18px 16px 25px;
+      color: #2c1a0a;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      font-family: 'Georgia', 'Times New Roman', serif;
+      text-align: center;
+      font-size: 2.2rem;
+      letter-spacing: 3px;
+      color: #3b280f;
+      text-shadow: 1px 1px 0 #b99b6b;
+      margin-bottom: 15px;
+      word-break: break-word;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 18px;
+      background: #dac29c;
+      padding: 8px;
+      border-radius: 50px;
+      box-shadow: inset 0 2px 5px rgba(0,0,0,0.3);
+      justify-content: center;
+    }
+
+    .tab-btn {
+      background: #e7d3b5;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 40px;
+      font-weight: bold;
+      font-size: 0.9rem;
+      color: #3e2b14;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+      cursor: pointer;
+      transition: all 0.2s;
+      flex: 1 0 auto;
+      min-width: 70px;
+      text-align: center;
+      letter-spacing: 0.5px;
+    }
+
+    .tab-btn.active {
+      background: #6b4e2e;
+      color: #f7f0da;
+      box-shadow: inset 0 2px 6px black, 0 2px 6px #aa8b65;
+      transform: scale(1.02);
+    }
+
+    .panel {
+      display: none;
+      animation: fade 0.3s ease;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    @keyframes fade {
+      from { opacity: 0.5; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: #faf3e5;
+      border: 2px solid #b49464;
+      border-radius: 24px;
+      padding: 15px;
+      margin-bottom: 15px;
+      box-shadow: 0 6px 12px rgba(0,0,0,0.3);
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .stat-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: #dbbc87;
+      border-radius: 20px;
+      padding: 10px 5px;
+      min-width: 60px;
+      flex: 1;
+      box-shadow: inset 0 2px 5px rgba(0,0,0,0.3);
+      border: 1px solid #7a5a3a;
+    }
+
+    .stat-label {
+      font-weight: bold;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      color: #2c1e0c;
+    }
+
+    .stat-value {
+      font-size: 1.3rem;
+      font-weight: 800;
+      background: white;
+      border-radius: 12px;
+      padding: 4px 8px;
+      width: 70px;
+      text-align: center;
+      border: 1px solid #a2834e;
+      margin: 4px 0;
+    }
+
+    .modifier {
+      background: #3e2b14;
+      color: #f3e0b0;
+      border-radius: 20px;
+      padding: 2px 10px;
+      font-weight: bold;
+      font-size: 0.9rem;
+    }
+
+    input, textarea, select {
+      background: #fffef7;
+      border: 1px solid #b49464;
+      border-radius: 14px;
+      padding: 8px 10px;
+      font-size: 0.95rem;
+      color: #2c1a0a;
+      font-weight: 500;
+      width: 100%;
+      box-shadow: inset 0 1px 4px rgba(0,0,0,0.1);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 70px;
+    }
+
+    .dice-btn {
+      background: #7e5530;
+      border: none;
+      color: #f7ecd7;
+      font-weight: bold;
+      border-radius: 20px;
+      padding: 8px 12px;
+      font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #4a2f1a;
+      transition: 0.1s linear;
+      border: 1px solid #b48b54;
+    }
+
+    .dice-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #4a2f1a;
+    }
+
+    .skill-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #efe0cb;
+      border-radius: 16px;
+      padding: 6px 12px;
+      margin: 5px 0;
+    }
+
+    .proficient {
+      background: #c7a16b;
+      font-weight: bold;
+    }
+
+    @media (max-width: 500px) {
+      .character-sheet {
+        padding: 12px 10px;
+      }
+      .stat-value {
+        width: 55px;
+        font-size: 1.1rem;
+      }
+      .tab-btn {
+        padding: 8px 10px;
+        font-size: 0.8rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="character-sheet" id="app">
+    <h1>⚔️ D&D 5e · Лист Персонажа</h1>
+    
+    <!-- Вкладки -->
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="base">Характеристики</button>
+      <button class="tab-btn" data-tab="combat">Бой</button>
+      <button class="tab-btn" data-tab="skills">Навыки</button>
+      <button class="tab-btn" data-tab="equip">Снаряжение</button>
+      <button class="tab-btn" data-tab="spells">Магия</button>
+      <button class="tab-btn" data-tab="notes">Заметки</button>
+    </div>
+
+    <!-- Панель: Основное -->
+    <div id="panel-base" class="panel active">
+      <div class="card">
+        <div class="row">
+          <input type="text" id="charName" placeholder="Имя персонажа" style="font-size:1.3rem; font-weight:bold;">
+          <input type="text" id="charClass" placeholder="Класс и уровень" style="max-width:180px;">
+        </div>
+        <div class="row" style="margin-top:8px;">
+          <input type="text" id="charRace" placeholder="Раса">
+          <input type="text" id="charBackground" placeholder="Предыстория">
+          <input type="text" id="charAlignment" placeholder="Мировоззрение" style="max-width:130px;">
+        </div>
+      </div>
+      
+      <div class="card">
+        <div class="row" style="justify-content: center;">
+          <div class="stat-block"><span class="stat-label">Сил</span><input id="str" class="stat-value" type="number" value="10"><span class="modifier" id="strMod">+0</span></div>
+          <div class="stat-block"><span class="stat-label">Лов</span><input id="dex" class="stat-value" type="number" value="10"><span class="modifier" id="dexMod">+0</span></div>
+          <div class="stat-block"><span class="stat-label">Тел</span><input id="con" class="stat-value" type="number" value="10"><span class="modifier" id="conMod">+0</span></div>
+          <div class="stat-block"><span class="stat-label">Инт</span><input id="int" class="stat-value" type="number" value="10"><span class="modifier" id="intMod">+0</span></div>
+          <div class="stat-block"><span class="stat-label">Муд</span><input id="wis" class="stat-value" type="number" value="10"><span class="modifier" id="wisMod">+0</span></div>
+          <div class="stat-block"><span class="stat-label">Хар</span><input id="cha" class="stat-value" type="number" value="10"><span class="modifier" id="chaMod">+0</span></div>
+        </div>
+        <div style="text-align:center; margin-top:10px;">
+          <span style="font-weight:bold;">Бонус мастерства:</span>
+          <input id="profBonus" type="number" value="2" style="width:70px; display:inline-block;">
+        </div>
+      </div>
+    </div>
+
+    <!-- Панель: Бой -->
+    <div id="panel-combat" class="panel">
+      <div class="card">
+        <div class="row">
+          <span>❤️ Хиты:</span>
+          <input id="hpMax" type="number" value="20" placeholder="Макс" style="width:80px;">
+          <input id="hpCurrent" type="number" value="20" placeholder="Текущие" style="width:80px;">
+          <button class="dice-btn" id="healBtn">💖 Лечить</button>
+        </div>
+        <div class="row" style="margin-top:8px;">
+          <span>🛡️ КД:</span>
+          <input id="ac" type="number" value="14" style="width:80px;">
+          <span>⚡ Инициатива:</span>
+          <span id="initiative" style="font-weight:bold;">+0</span>
+          <span>🏃 Скорость:</span>
+          <input id="speed" type="text" value="30 фт" style="width:90px;">
+        </div>
+      </div>
+      <div class="card">
+        <h3>Атаки и заклинания</h3>
+        <textarea id="attacks" placeholder="Длинный меч +4 (1d8+2 рубящий) ...">Длинный меч +4 (1d8+2)</textarea>
+        <button class="dice-btn" id="rollAttack">🎲 Бросок атаки (d20)</button>
+        <span id="attackResult" style="margin-left:10px; font-weight:bold;"></span>
+      </div>
+    </div>
+
+    <!-- Панель: Навыки -->
+    <div id="panel-skills" class="panel">
+      <div class="card" id="skillsContainer"></div>
+    </div>
+
+    <!-- Панель: Снаряжение -->
+    <div id="panel-equip" class="panel">
+      <div class="card">
+        <textarea id="equipment" placeholder="Рюкзак, верёвка, факелы...">Рюкзак, спальник, рационы (5)</textarea>
+      </div>
+      <div class="card">
+        <span>💰 Золото:</span>
+        <input id="gold" type="number" value="15" step="0.1" style="width:100px;">
+      </div>
+    </div>
+
+    <!-- Панель: Магия -->
+    <div id="panel-spells" class="panel">
+      <div class="card">
+        <span>✨ Ячейки заклинаний:</span>
+        <input id="spellSlots" type="text" value="1ур: 2" placeholder="1ур:2, 2ур:1">
+      </div>
+      <div class="card">
+        <textarea id="spells" placeholder="Волшебная стрела, Лечение ран...">Волшебная стрела, Огненные ладони</textarea>
+      </div>
+    </div>
+
+    <!-- Панель: Заметки -->
+    <div id="panel-notes" class="panel">
+      <div class="card">
+        <textarea id="notes" placeholder="Черты характера, идеалы, привязанности...">Идеал: Свобода. Слабость: Любопытство.</textarea>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      // ----- Состояние -----
+      const state = {
+        name: '', class: '', race: '', background: '', alignment: '',
+        str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10,
+        profBonus: 2,
+        hpMax: 20, hpCurrent: 20, ac: 14, speed: '30 фт',
+        attacks: '', equipment: '', gold: 15,
+        spellSlots: '', spells: '', notes: '',
+        skillProficiencies: {} // ключ: название навыка, значение: true/false
+      };
+
+      const skillsList = [
+        { name: 'Акробатика', attr: 'dex' },
+        { name: 'Анализ', attr: 'int' },
+        { name: 'Атлетика', attr: 'str' },
+        { name: 'Внимательность', attr: 'wis' },
+        { name: 'Выживание', attr: 'wis' },
+        { name: 'Выступление', attr: 'cha' },
+        { name: 'Запугивание', attr: 'cha' },
+        { name: 'История', attr: 'int' },
+        { name: 'Ловкость рук', attr: 'dex' },
+        { name: 'Магия', attr: 'int' },
+        { name: 'Медицина', attr: 'wis' },
+        { name: 'Обман', attr: 'cha' },
+        { name: 'Природа', attr: 'int' },
+        { name: 'Проницательность', attr: 'wis' },
+        { name: 'Религия', attr: 'int' },
+        { name: 'Скрытность', attr: 'dex' },
+        { name: 'Убеждение', attr: 'cha' },
+        { name: 'Уход за животными', attr: 'wis' }
+      ];
+
+      // ----- Вспомогательные функции -----
+      function mod(value) {
+        return Math.floor((value - 10) / 2);
+      }
+
+      function formatMod(val) {
+        return val >= 0 ? `+${val}` : `${val}`;
+      }
+
+      // Получить модификатор характеристики по названию
+      function getAttrMod(attrName) {
+        const map = {
+          str: state.str, dex: state.dex, con: state.con,
+          int: state.int, wis: state.wis, cha: state.cha
+        };
+        return mod(map[attrName] || 10);
+      }
+
+      // Обновить все производные значения на экране
+      function updateDerived() {
+        document.getElementById('strMod').textContent = formatMod(mod(state.str));
+        document.getElementById('dexMod').textContent = formatMod(mod(state.dex));
+        document.getElementById('conMod').textContent = formatMod(mod(state.con));
+        document.getElementById('intMod').textContent = formatMod(mod(state.int));
+        document.getElementById('wisMod').textContent = formatMod(mod(state.wis));
+        document.getElementById('chaMod').textContent = formatMod(mod(state.cha));
+        document.getElementById('initiative').textContent = formatMod(mod(state.dex));
+        
+        renderSkills();
+      }
+
+      // Рендер навыков
+      function renderSkills() {
+        const container = document.getElementById('skillsContainer');
+        if (!container) return;
+        container.innerHTML = '';
+        skillsList.forEach(skill => {
+          const modVal = getAttrMod(skill.attr);
+          const proficient = state.skillProficiencies[skill.name] || false;
+          const total = modVal + (proficient ? state.profBonus : 0);
+          const totalStr = formatMod(total);
+          
+          const div = document.createElement('div');
+          div.className = `skill-row ${proficient ? 'proficient' : ''}`;
+          div.innerHTML = `
+            <span style="display:flex; align-items:center; gap:6px;">
+              <input type="checkbox" class="prof-check" data-skill="${skill.name}" ${proficient ? 'checked' : ''}>
+              <strong>${skill.name}</strong> <small style="color:#5a4a32;">(${skill.attr})</small>
+            </span>
+            <span style="display:flex; gap:8px;">
+              <span class="skill-total">${totalStr}</span>
+              <button class="dice-btn skill-roll" data-skill="${skill.name}" data-total="${total}" style="padding:2px 10px;">🎲</button>
+            </span>
+          `;
+          container.appendChild(div);
+        });
+
+        // Навесить обработчики чекбоксов
+        document.querySelectorAll('.prof-check').forEach(cb => {
+          cb.addEventListener('change', function(e) {
+            const skill = this.dataset.skill;
+            state.skillProficiencies[skill] = this.checked;
+            renderSkills();
+            saveToStorage();
+          });
+        });
+
+        // Обработчики бросков навыков
+        document.querySelectorAll('.skill-roll').forEach(btn => {
+          btn.addEventListener('click', function() {
+            const total = parseInt(this.dataset.total, 10);
+            rollDice(20, total, `🎯 ${this.dataset.skill}`);
+          });
+        });
+      }
+
+      // Бросок кубика
+      function rollDice(sides, modifier = 0, label = '') {
+        const roll = Math.floor(Math.random() * sides) + 1;
+        const result = roll + modifier;
+        const modText = modifier >= 0 ? `+${modifier}` : `${modifier}`;
+        alert(`${label ? label + ' ' : ''}d${sides}: ${roll} ${modifier !== 0 ? modText : ''} = ${result}`);
+        return result;
+      }
+
+      // Синхронизация полей ввода с состоянием
+      function syncAllInputs() {
+        document.getElementById('charName').value = state.name || '';
+        document.getElementById('charClass').value = state.class || '';
+        document.getElementById('charRace').value = state.race || '';
+        document.getElementById('charBackground').value = state.background || '';
+        document.getElementById('charAlignment').value = state.alignment || '';
+        document.getElementById('str').value = state.str;
+        document.getElementById('dex').value = state.dex;
+        document.getElementById('con').value = state.con;
+        document.getElementById('int').value = state.int;
+        document.getElementById('wis').value = state.wis;
+        document.getElementById('cha').value = state.cha;
+        document.getElementById('profBonus').value = state.profBonus;
+        document.getElementById('hpMax').value = state.hpMax;
+        document.getElementById('hpCurrent').value = state.hpCurrent;
+        document.getElementById('ac').value = state.ac;
+        document.getElementById('speed').value = state.speed;
+        document.getElementById('attacks').value = state.attacks || '';
+        document.getElementById('equipment').value = state.equipment || '';
+        document.getElementById('gold').value = state.gold;
+        document.getElementById('spellSlots').value = state.spellSlots || '';
+        document.getElementById('spells').value = state.spells || '';
+        document.getElementById('notes').value = state.notes || '';
+        updateDerived();
+      }
+
+      // Сохранение в localStorage
+      function saveToStorage() {
+        const toSave = { ...state };
+        localStorage.setItem('dnd5e_character', JSON.stringify(toSave));
+      }
+
+      // Загрузка из localStorage
+      function loadFromStorage() {
+        const saved = localStorage.getItem('dnd5e_character');
+        if (saved) {
+          try {
+            const parsed = JSON.parse(saved);
+            Object.assign(state, parsed);
+            // Убедимся что skillProficiencies объект
+            if (!state.skillProficiencies || typeof state.skillProficiencies !== 'object') {
+              state.skillProficiencies = {};
+            }
+          } catch (e) {}
+        }
+        syncAllInputs();
+      }
+
+      // Привязка событий к инпутам
+      function bindInputs() {
+        const bind = (id, key, converter = v => v) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.addEventListener('input', () => {
+            if (el.type === 'number') {
+              state[key] = converter(parseFloat(el.value) || 0);
+            } else {
+              state[key] = converter(el.value);
+            }
+            if (['str','dex','con','int','wis','cha','profBonus'].includes(key)) {
+              updateDerived();
+            }
+            saveToStorage();
+          });
+        };
+
+        bind('charName', 'name');
+        bind('charClass', 'class');
+        bind('charRace', 'race');
+        bind('charBackground', 'background');
+        bind('charAlignment', 'alignment');
+        bind('str', 'str', v => Math.max(1, Math.min(30, v)));
+        bind('dex', 'dex', v => Math.max(1, Math.min(30, v)));
+        bind('con', 'con', v => Math.max(1, Math.min(30, v)));
+        bind('int', 'int', v => Math.max(1, Math.min(30, v)));
+        bind('wis', 'wis', v => Math.max(1, Math.min(30, v)));
+        bind('cha', 'cha', v => Math.max(1, Math.min(30, v)));
+        bind('profBonus', 'profBonus', v => Math.max(1, Math.min(9, v)));
+        bind('hpMax', 'hpMax', v => Math.max(0, v));
+        bind('hpCurrent', 'hpCurrent', v => Math.max(0, v));
+        bind('ac', 'ac', v => Math.max(0, v));
+        bind('speed', 'speed');
+        bind('attacks', 'attacks');
+        bind('equipment', 'equipment');
+        bind('gold', 'gold', v => Math.max(0, v));
+        bind('spellSlots', 'spellSlots');
+        bind('spells', 'spells');
+        bind('notes', 'notes');
+      }
+
+      // Переключение вкладок
+      function setupTabs() {
+        const tabs = document.querySelectorAll('.tab-btn');
+        const panels = {
+          base: document.getElementById('panel-base'),
+          combat: document.getElementById('panel-combat'),
+          skills: document.getElementById('panel-skills'),
+          equip: document.getElementById('panel-equip'),
+          spells: document.getElementById('panel-spells'),
+          notes: document.getElementById('panel-notes')
+        };
+
+        tabs.forEach(btn => {
+          btn.addEventListener('click', () => {
+            tabs.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            const tab = btn.dataset.tab;
+            Object.values(panels).forEach(p => p.classList.remove('active'));
+            if (panels[tab]) panels[tab].classList.add('active');
+          });
+        });
+      }
+
+      // Дополнительные кнопки
+      function setupButtons() {
+        document.getElementById('healBtn')?.addEventListener('click', () => {
+          const max = parseInt(document.getElementById('hpMax').value, 10) || 0;
+          document.getElementById('hpCurrent').value = max;
+          state.hpCurrent = max;
+          saveToStorage();
+        });
+
+        document.getElementById('rollAttack')?.addEventListener('click', () => {
+          const dexMod = mod(state.dex);
+          const strMod = mod(state.str);
+          // Упрощённо: используем больший модификатор для атаки (ловкость или сила)
+          const attackMod = Math.max(dexMod, strMod) + state.profBonus;
+          const roll = Math.floor(Math.random() * 20) + 1;
+          const total = roll + attackMod;
+          document.getElementById('attackResult').textContent = `d20: ${roll} + ${attackMod} = ${total}`;
+        });
+      }
+
+      // Инициализация
+      function init() {
+        loadFromStorage();
+        bindInputs();
+        setupTabs();
+        setupButtons();
+        updateDerived();
+        // Автосохранение при изменении навыков уже в renderSkills
+      }
+
+      window.addEventListener('DOMContentLoaded', init);
+    })();
+  </script>
+</body>
+</html>
